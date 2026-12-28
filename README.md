@@ -1,21 +1,23 @@
 # SD Digitals CRM — Long-Term Rental Management
 
-A full-stack customer relationship management (CRM) application for managing long-term rental clients, contract renewals, equipment preferences, communication history, and business analytics.
+A full-stack CRM application for managing long-term rental clients, equipment preferences, contract renewals, communication history, and business analytics. It brings client and rental information into one workspace so a team can track account activity and identify contracts that need attention.
 
-The application brings client records and rental activity into one dashboard, helping teams track account status and identify contracts that need attention.
+## Project overview
+
+The application is organized as a React + TypeScript frontend and a Node.js + Express backend. The backend exposes REST API route groups and integrates with Supabase and PostgreSQL through the project's data-access configuration and Prisma schema.
 
 ## Features
 
 - **Dashboard and analytics** — client KPIs, client-type distribution, contract status, signup trends, projected expirations, revenue estimates, and equipment insights.
 - **Client management** — create, view, update, search, filter, sort, and paginate client records.
 - **Client profiles** — keep contact information, contract dates, payment status, notes, equipment preferences, and rental history together.
-- **Renewal alerts** — calculate days remaining and classify contracts by urgency: active, warning, critical, expired, or inactive.
-- **Renewal communication** — generate renewal email content and keep a record of client communications.
+- **Renewal alerts** — calculate days remaining and classify contracts by urgency, including active, warning, critical, expired, and inactive states.
+- **Renewal communication** — generate renewal email content and record client communications.
 - **Calendar and reports** — review contract-related activity and business reporting.
 - **Role-based access** — authenticate users and distinguish Admin and Staff permissions.
 - **Audit logs** — record important user and client-management actions.
 
-## Tech Stack
+## Tech stack
 
 | Area | Technologies |
 | --- | --- |
@@ -24,18 +26,31 @@ The application brings client records and rental activity into one dashboard, he
 | Routing and API requests | React Router, Axios |
 | Backend | Node.js, Express |
 | Database services | Supabase |
-| Data modelling | Prisma, PostgreSQL schema |
+| Data modelling | Prisma, PostgreSQL |
 | Authentication | JSON Web Tokens, bcryptjs |
-| Additional integrations | Firebase Admin SDK |
+| Additional integration | Firebase Admin SDK |
 
-## Application Structure
+## Application architecture
+
+```mermaid
+flowchart LR
+    A[React + TypeScript frontend] -->|HTTP / JSON| B[Express API]
+    B --> C[Authentication middleware]
+    B --> D[Client and rental routes]
+    B --> E[Renewal and analytics routes]
+    D --> F[(PostgreSQL / Supabase)]
+    E --> F
+    B --> G[Audit logs]
+```
+
+## Repository structure
 
 ```text
 .
 ├── backend/
-│   ├── config/             # Supabase and Firebase configuration
-│   ├── middleware/         # Authentication, status sync, error handling
-│   ├── prisma/             # Prisma schemas and seed data
+│   ├── config/              # Supabase and Firebase configuration
+│   ├── middleware/          # Authentication, status sync, error handling
+│   ├── prisma/              # Prisma schema and seed data
 │   ├── routes/              # Auth, clients, renewals, analytics, logs
 │   ├── scripts/             # Database utility scripts
 │   ├── server.js            # Express application entry point
@@ -48,19 +63,18 @@ The application brings client records and rental activity into one dashboard, he
 │   │   ├── pages/           # Dashboard, clients, alerts, reports, etc.
 │   │   └── utils/           # Frontend utilities
 │   └── package.json
-├── find_region.js
 ├── package.json
 └── package-lock.json
 ```
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
 - Node.js (LTS recommended)
 - npm
-- A Supabase project with the required database tables/schema
-- PostgreSQL connection strings if you plan to use the Prisma migration or Studio commands
+- A Supabase project configured for this application
+- PostgreSQL connection strings for Prisma migration or Studio commands
 
 ### 1. Clone the repository
 
@@ -71,7 +85,7 @@ cd Long-term-rental-Management
 
 ### 2. Install dependencies
 
-From the repository root:
+Run from the repository root:
 
 ```bash
 npm run install-all
@@ -81,7 +95,7 @@ This installs the root, backend, and frontend dependencies.
 
 ### 3. Configure environment variables
 
-Create a `.env` file inside the `backend/` directory. Add the credentials for your own services:
+Create `backend/.env` and provide your own service credentials:
 
 ```env
 PORT=5000
@@ -93,9 +107,9 @@ DATABASE_URL=your_postgresql_connection_string
 DIRECT_URL=your_direct_postgresql_connection_string
 ```
 
-Use your own Supabase and PostgreSQL values. Keep this file private: **never commit service-role keys, database passwords, JWT secrets, or other credentials.** The Supabase service-role key is for server-side use only and must never be placed in frontend environment variables.
+Use your own Supabase and PostgreSQL values. Keep this file private. Never commit service-role keys, database passwords, JWT secrets, or other credentials. The Supabase service-role key must remain server-side and must never be exposed through frontend environment variables.
 
-### 4. Start the application
+### 4. Start frontend and backend
 
 From the repository root:
 
@@ -103,12 +117,18 @@ From the repository root:
 npm run dev
 ```
 
-The root script starts the backend and frontend development servers concurrently. The backend defaults to:
+The root script starts both development servers concurrently.
 
-- API server: `http://localhost:5000`
-- Health check: `http://localhost:5000/health`
+- Backend API: http://localhost:5000
+- Backend health check: http://localhost:5000/health
+- Frontend: use the Vite development URL printed in the terminal (commonly http://localhost:5173)
 
-Vite prints the frontend development URL in the terminal (commonly `http://localhost:5173`).
+You can also start each service separately:
+
+```bash
+npm run dev:backend
+npm run dev:frontend
+```
 
 ### 5. Build the frontend
 
@@ -117,11 +137,11 @@ cd frontend
 npm run build
 ```
 
-The production build is generated in `frontend/dist`. The Express server is configured to serve this build when running the application outside the Vite development workflow.
+The production build is generated in `frontend/dist`. The Express server is configured to serve this build outside the Vite development workflow.
 
-## API Route Groups
+## API route groups
 
-All API routes are mounted under `/api` and protected routes require a valid access token.
+API routes are mounted under `/api`. Protected routes require a valid access token.
 
 | Route | Purpose |
 | --- | --- |
@@ -133,9 +153,9 @@ All API routes are mounted under `/api` and protected routes require a valid acc
 | `/api/logs` | Audit log data |
 | `/health` | Backend health check |
 
-## Database
+## Database model
 
-The Prisma schema defines the core entities:
+The Prisma schema defines these core entities:
 
 - `User` and `AuditLog`
 - `Client`
@@ -144,26 +164,27 @@ The Prisma schema defines the core entities:
 - `CommunicationLog`
 - `Renewal`
 
-The backend also includes a Supabase SQL schema file at `backend/supabase-schema.sql`. Configure your own database before running database setup or seed commands.
+The backend also includes a Supabase SQL schema at `backend/supabase-schema.sql`. Configure your own database before running database setup or seed commands.
 
-## Security Notes
+## Security considerations
 
-- Keep all credentials in local environment files and out of source control.
-- Use a strong, unique `JWT_SECRET` for every deployed environment.
+- Keep credentials in local environment files and out of source control.
+- Use a strong, unique `JWT_SECRET` for each environment.
 - Keep the Supabase service-role key exclusively on the server.
-- Configure production CORS origins and review database access policies before deployment.
-- Do not use development or sample credentials with real customer data.
+- Configure allowed CORS origins for production rather than using an unrestricted development policy.
+- Review database access policies before deployment.
+- Do not use sample credentials or development data with real customer information.
 
-## Screenshots
+## Project showcase
 
-Screenshots can be added here as the interface is captured. A useful project showcase would include the dashboard, client list, client detail page, and renewal alerts.
+Screenshots are not currently included in this repository README. A useful walkthrough would show the dashboard, client list, client detail view, and renewal alerts. Add screenshots from the running application here when available.
 
-## Future Improvements
+## Current development priorities
 
 - Add automated tests for critical API and user workflows.
-- Add deployment and environment setup documentation for contributors.
-- Include updated screenshots and a walkthrough of the main user journeys.
+- Document deployment and environment setup for contributors.
+- Add updated UI screenshots and a walkthrough of the main user journeys.
 
 ---
 
-Built as a full-stack rental client management project to explore React, TypeScript, Express, database integration, authentication, and analytics.
+A full-stack rental client management project exploring React, TypeScript, Express, database integration, authentication, and analytics.
