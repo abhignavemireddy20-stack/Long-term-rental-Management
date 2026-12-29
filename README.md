@@ -1,5 +1,7 @@
 # SD Digitals CRM — Long-Term Rental Management
 
+[![CI](https://github.com/abhignavemireddy20-stack/Long-term-rental-Management/actions/workflows/ci.yml/badge.svg)](https://github.com/abhignavemireddy20-stack/Long-term-rental-Management/actions)
+
 A full-stack CRM application for managing long-term rental clients, equipment preferences, contract renewals, communication history, and business analytics. It brings client and rental information into one workspace so a team can track account activity and identify contracts that need attention.
 
 ## Project overview
@@ -47,6 +49,9 @@ flowchart LR
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml            # Automated quality checks
 ├── backend/
 │   ├── config/              # Supabase and Firebase configuration
 │   ├── middleware/          # Authentication, status sync, error handling
@@ -63,6 +68,7 @@ flowchart LR
 │   │   ├── pages/           # Dashboard, clients, alerts, reports, etc.
 │   │   └── utils/           # Frontend utilities
 │   └── package.json
+├── CONTRIBUTING.md
 ├── package.json
 └── package-lock.json
 ```
@@ -166,6 +172,15 @@ The Prisma schema defines these core entities:
 
 The backend also includes a Supabase SQL schema at `backend/supabase-schema.sql`. Configure your own database before running database setup or seed commands.
 
+## Continuous integration
+
+GitHub Actions runs checks on pushes to `main` and pull requests targeting `main`:
+
+- **Backend:** install locked dependencies, check JavaScript syntax, and validate the Prisma schema.
+- **Frontend:** install locked dependencies, run ESLint, and create a production build.
+
+The backend does not yet include an automated test suite; the current CI checks do not claim to run backend tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification commands.
+
 ## Security considerations
 
 - Keep credentials in local environment files and out of source control.
@@ -179,11 +194,11 @@ The backend also includes a Supabase SQL schema at `backend/supabase-schema.sql`
 
 Screenshots are not currently included in this repository README. A useful walkthrough would show the dashboard, client list, client detail view, and renewal alerts. Add screenshots from the running application here when available.
 
-## Current development priorities
+## Next improvements
 
 - Add automated tests for critical API and user workflows.
-- Document deployment and environment setup for contributors.
 - Add updated UI screenshots and a walkthrough of the main user journeys.
+- Expand deployment documentation as the production configuration is finalized.
 
 ---
 
