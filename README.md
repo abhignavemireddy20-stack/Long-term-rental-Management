@@ -176,10 +176,10 @@ The backend also includes a Supabase SQL schema at `backend/supabase-schema.sql`
 
 GitHub Actions runs checks on pushes to `main` and pull requests targeting `main`:
 
-- **Backend:** install locked dependencies, check JavaScript syntax, and validate the Prisma schema.
+- **Backend:** install locked dependencies, run API tests, check JavaScript syntax, and validate the Prisma schema.
 - **Frontend:** install locked dependencies, run ESLint, and create a production build.
 
-The backend does not yet include an automated test suite; the current CI checks do not claim to run backend tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification commands.
+The backend API test suite uses Node's built-in test runner and covers health checks, login input validation, access-token handling, role-based authorization, and client input validation. Tests use a test-only configuration and avoid calls to a live Supabase database. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification commands.
 
 ## Security considerations
 
@@ -196,7 +196,7 @@ Screenshots are not currently included in this repository README. A useful walkt
 
 ## Next improvements
 
-- Add automated tests for critical API and user workflows.
+- Expand API tests to cover database-backed client, renewal, and communication workflows using an isolated test database or mocked data layer.
 - Add updated UI screenshots and a walkthrough of the main user journeys.
 - Expand deployment documentation as the production configuration is finalized.
 
