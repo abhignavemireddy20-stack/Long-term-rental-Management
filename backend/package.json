@@ -11,7 +11,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "node prisma/seed.js",
     "prisma:studio": "prisma studio",
-    "db:seed-firebase": "node scripts/firebase-seed.js"
+    "db:seed-firebase": "node scripts/firebase-seed.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/client": "^5.12.1",
