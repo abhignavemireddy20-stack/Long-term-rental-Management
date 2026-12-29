@@ -39,11 +39,12 @@ npm run build
 ```bash
 cd backend
 npm ci
+npm test
 find . -path './node_modules' -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
 npx prisma validate --schema prisma/schema.prisma
 ```
 
-The GitHub Actions workflow runs these checks on pushes to `main` and pull requests targeting `main`. The backend currently has no automated test script, so CI validates JavaScript syntax and the Prisma schema rather than claiming a test suite has run.
+The GitHub Actions workflow runs these checks on pushes to `main` and pull requests targeting `main`. Backend API tests use Node's built-in test runner and a test-only configuration, so they do not require real Supabase credentials or modify a live database.
 
 ## Pull request guidelines
 
